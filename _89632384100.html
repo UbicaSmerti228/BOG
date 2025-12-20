@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ПРОБУЖДЕНИЕ (Fact-Checked)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@200;400;700&family=Space+Mono:wght@400;700&family=Playfair+Display:ital,wght@1,400&display=swap');
+        
+        :root {
+            --accent-red: #ff1a1a;
+            --bg-dark: #050505;
+        }
+
+        body, html {
+            background-color: #000;
+            color: #fff;
+            font-family: 'Oswald', sans-serif;
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            transition: background-color 2.5s cubic-bezier(0.4, 0, 0.2, 1), color 2s;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: url('https://grainy-gradients.vercel.app/noise.svg');
+            opacity: 0.12;
+            pointer-events: none;
+            z-index: 10000;
+            filter: contrast(150%) brightness(100%);
+        }
+
+        .scanlines {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(
+                to bottom,
+                rgba(18, 16, 16, 0) 50%,
+                rgba(0, 0, 0, 0.1) 50%
+            );
+            background-size: 100% 3px;
+            pointer-events: none;
+            z-index: 5002;
+        }
+
+        .fog-container {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 5001;
+            opacity: 0.4;
+            transition: opacity 3s, filter 3s;
+        }
+
+        .fog-layer {
+            position: absolute;
+            top: 0; left: 0; width: 200%; height: 200%;
+            background: url('https://www.transparenttextures.com/patterns/fog.png');
+            opacity: 0.3;
+        }
+
+        .fog-1 { animation: fogMove 80s linear infinite; }
+        .fog-2 { animation: fogMove 50s linear infinite reverse; opacity: 0.15; }
+
+        @keyframes fogMove {
+            from { transform: translate(0, 0); }
+            to { transform: translate(-50%, -10%); }
+        }
+
+        #init-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: black;
+            z-index: 5005;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: opacity 1.5s ease;
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--accent-red);
+            border-radius: 50%;
+            margin-bottom: 24px;
+            animation: pulse 2.5s infinite;
+            box-shadow: 0 0 20px var(--accent-red);
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; box-shadow: 0 0 0px var(--accent-red); }
+            50% { transform: scale(4); opacity: 0; box-shadow: 0 0 30px var(--accent-red); }
+            100% { transform: scale(1); opacity: 1; box-shadow: 0 0 0px var(--accent-red); }
+        }
+
+        #main-title {
+            font-size: 10vw;
+            font-weight: 200;
+            line-height: 1;
+            text-transform: uppercase;
+            letter-spacing: -2px;
+            user-select: none;
+            transition: all 0.8s cubic-bezier(0.19, 1, 0.22, 1);
+            z-index: 10;
+            display: none;
+            text-align: center;
+            white-space: normal;
+            max-width: 90vw;
+            word-wrap: break-word;
+        }
+
+        .god-glow {
+            color: var(--accent-red) !important;
+            font-weight: 700 !important;
+            text-shadow: 0 0 30px rgba(255, 0, 0, 0.5), 0 0 60px rgba(255, 0, 0, 0.2);
+            animation: glitch-text 0.2s infinite;
+        }
+
+        @keyframes glitch-text {
+            0% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); }
+            60% { transform: translate(2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+            100% { transform: translate(0); }
+        }
+
+        .stats-overlay {
+            position: fixed;
+            top: 40px;
+            left: 40px;
+            font-size: 10px;
+            font-family: 'Space Mono', monospace;
+            text-transform: uppercase;
+            opacity: 0;
+            z-index: 20;
+            transition: opacity 2s, transform 2s;
+            padding-left: 20px;
+            border-left: 1px solid rgba(255,255,255,0.2);
+            letter-spacing: 2px;
+            white-space: nowrap;
+        }
+
+        .log-box {
+            position: fixed;
+            bottom: 100px;
+            left: 40px;
+            font-size: 11px;
+            font-family: 'Space Mono', monospace;
+            color: inherit;
+            opacity: 0.8;
+            z-index: 25;
+            max-width: 500px;
+            pointer-events: none;
+            line-height: 2;
+        }
+
+        .medical-report {
+            position: fixed;
+            bottom: 40px;
+            right: 40px;
+            max-width: 400px;
+            font-size: 10px;
+            font-family: 'Space Mono', monospace;
+            text-align: right;
+            opacity: 0;
+            line-height: 1.6;
+            z-index: 20;
+            transition: opacity 1s, transform 1s;
+            letter-spacing: 1px;
+            border-right: 1px solid currentColor;
+            padding-right: 20px;
+        }
+
+        .headache-vignette {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            box-shadow: inset 0 0 250px rgba(0,0,0,1);
+            pointer-events: none;
+            z-index: 40;
+            opacity: 0;
+            transition: opacity 1.5s;
+        }
+
+        .ambient-vignette {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle, transparent 30%, black 150%);
+            pointer-events: none;
+            z-index: 5000;
+            animation: ambientBreath 12s ease-in-out infinite;
+        }
+
+        @keyframes ambientBreath {
+            0%, 100% { opacity: 0.4; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.1); }
+        }
+
+        .hit-flash {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #fff;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        #memorial-layer {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #000;
+            color: white;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            transition: opacity 5s ease;
+        }
+
+        .memorial-name {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0;
+            transition: all 2.5s cubic-bezier(0.215, 0.61, 0.355, 1);
+            font-weight: 700;
+            text-align: center;
+            padding: 0 20px;
+            letter-spacing: 4px;
+            transform: translateY(20px);
+            white-space: normal;
+            max-width: 90vw;
+        }
+
+        .crt-line {
+            position: fixed;
+            width: 100%; height: 2px;
+            background: rgba(255,255,255,0.03);
+            top: 0;
+            animation: crt 6s linear infinite;
+            z-index: 60;
+            pointer-events: none;
+        }
+
+        @keyframes crt {
+            0% { top: -5%; }
+            100% { top: 105%; }
+        }
+
+        #phase-hint {
+            position: fixed;
+            bottom: 40px;
+            width: 100%;
+            text-align: center;
+            font-size: 9px;
+            letter-spacing: 10px;
+            text-transform: uppercase;
+            opacity: 0.2;
+            z-index: 30;
+            color: inherit;
+            font-family: 'Space Mono', monospace;
+            transition: opacity 1s;
+        }
+
+        .corner {
+            position: fixed;
+            width: 20px; height: 20px;
+            border-color: currentColor;
+            opacity: 0.2;
+            z-index: 100;
+            pointer-events: none;
+        }
+        .top-left { top: 30px; left: 30px; border-top: 1px solid; border-left: 1px solid; }
+        .top-right { top: 30px; right: 30px; border-top: 1px solid; border-right: 1px solid; }
+        .bottom-left { bottom: 30px; left: 30px; border-bottom: 1px solid; border-left: 1px solid; }
+        .bottom-right { bottom: 30px; right: 30px; border-bottom: 1px solid; border-right: 1px solid; }
+
+    </style>
+</head>
+<body>
+
+    <div class="corner top-left"></div><div class="corner top-right"></div>
+    <div class="corner bottom-left"></div><div class="corner bottom-right"></div>
+
+    <div class="scanlines"></div>
+    <div class="ambient-vignette"></div>
+
+    <div class="fog-container" id="fog">
+        <div class="fog-layer fog-1"></div>
+        <div class="fog-layer fog-2"></div>
+    </div>
+
+    <div id="init-screen" onclick="startExperience()">
+        <div class="pulse-dot"></div>
+        <div class="text-[10px] tracking-[0.8em] opacity-30 uppercase font-mono mb-4">Нажмите для инициализации</div>
+        <div class="text-[9px] tracking-[0.4em] opacity-20 uppercase font-mono">Протокол наблюдения: И. Галявиев</div>
+    </div>
+
+    <div class="crt-line"></div>
+    <div class="headache-vignette" id="vignette"></div>
+    <div class="hit-flash" id="flash"></div>
+
+    <div class="stats-overlay" id="stats-box">
+        <div class="opacity-30 mb-1">DATA_REF: 11.05.2021</div>
+        <div>СОСТОЯНИЕ: <span id="status" class="font-bold">СТАБИЛЬНО</span></div>
+        <div id="weapon-stat" style="display:none" class="mt-4 text-red-600 font-bold">ЦЕЛЬ: ГИМНАЗИЯ №175</div>
+        <div id="kill-stat" style="display:none" class="mt-1 opacity-80">ПОДТВЕРЖДЕНО: <span id="kill-count" class="text-lg">0</span> / 9</div>
+    </div>
+
+    <div class="log-box" id="log-content"></div>
+
+    <div class="medical-report" id="medical">
+        <span class="opacity-30 text-[9px]">АРХИВНЫЕ ДАННЫЕ:</span><br>
+        <span id="medical-text">"ЯВЛЯЛСЯ ТИХИМ И ОПРЯТНЫМ СТУДЕНТОМ, НЕ ИМЕЛ ЗАДОЛЖЕННОСТЕЙ ДО АПРЕЛЯ"</span>
+    </div>
+
+    <h1 id="main-title">ПРОБУЖДЕНИЕ</h1>
+    <div id="phase-hint">НАЖИМАЙТЕ ДЛЯ ПРОДОЛЖЕНИЯ</div>
+
+    <div id="memorial-layer">
+        <div id="memorial-content" class="text-center"></div>
+        <div id="memorial-footer" class="mt-24 opacity-10 text-[9px] tracking-[1em] uppercase font-mono">11.05.2021 — МОМЕНТ КОГДА ТИШИНА ПРОЗВУЧАЛА НАВСЕГДА</div>
+    </div>
+
+    <script>
+        const title = document.getElementById('main-title');
+        const statusDisp = document.getElementById('status');
+        const killDisp = document.getElementById('kill-count');
+        const vignette = document.getElementById('vignette');
+        const flash = document.getElementById('flash');
+        const medical = document.getElementById('medical');
+        const medicalText = document.getElementById('medical-text');
+        const memorialLayer = document.getElementById('memorial-layer');
+        const memorialContent = document.getElementById('memorial-content');
+        const statsBox = document.getElementById('stats-box');
+        const logContent = document.getElementById('log-content');
+        const fog = document.getElementById('fog');
+
+        let steps = 0;
+        let kills = 0;
+        let isFinal = false;
+        let experienceStarted = false;
+        let phase = 'LIFE'; 
+        let titleScale = 1;
+
+        const timeline = [
+            { s: 1, log: "2017 год: Поступление в колледж ТИСБИ после 9 класса", title: "СТУДЕНТ", med: "ХАРАКТЕРИЗОВАЛСЯ КАК ТИХИЙ, СПОКОЙНЫЙ И НЕКОНФЛИКТНЫЙ ЧЕЛОВЕК." },
+            { s: 3, log: "2020 год: Диагностирована энцефалопатия головного мозга", title: "ДИАГНОЗ", med: "РЕГУЛЯРНО ОБРАЩАЛСЯ ЗА ПОМОЩЬЮ В СВЯЗИ С СИЛЬНЫМИ ГОЛОВНЫМИ БОЛЯМИ." },
+            { s: 6, log: "Январь 2021: Обычный, неконфликтный юноша", title: "МАСКА", med: "ПОСТОРОННИЕ НЕ ЗАМЕЧАЛИ СТРАННОСТЕЙ. ОБЫЧНЫЙ ПОДРОСТОК В ЧЕРНОЙ ОДЕЖДЕ." },
+            { s: 8, log: "Апрель 2021: Отчисление за пропуски экзаменов и практики", title: "ТРЕЩИНА", med: "ПЕРЕСТАЛ ОБЩАТЬСЯ С РОДСТВЕННИКАМИ. СЪЕХАЛ ОТ РОДИТЕЛЕЙ В ОТДЕЛЬНУЮ КВАРТИРУ." },
+            { s: 10, log: "Начало мая: Публикация фото в маске 'БОГ'", title: "БОГ", med: "ИЗ ПОКАЗАНИЙ: 'ВНУТРИ МЕНЯ ПРОБУДИЛСЯ МОНСТР. Я НАЧАЛ ВСЕХ НЕНАВИДЕТЬ'." },
+            
+            { s: 12, log: "14 апреля: Получение лицензии на оружие", title: "ПОДГОТОВКА", phase: 'PREP', med: "ПРОШЕЛ ПСИХИАТРА. ВРАЧ НЕ ВЫЯВИЛ ПАТОЛОГИЙ, НЕСМОТРЯ НА ПРЕДЫДУЩИЙ ДИАГНОЗ." },
+            { s: 15, log: "16 апреля: Покупка Hatsan Escort и 350 патронов", title: "ИНСТРУМЕНТ", med: "ОРУЖИЕ КУПЛЕНО ЛЕГАЛЬНО В ЙОШКАР-ОЛЕ. ВСЕГО ПРИОБРЕЛ ОКОЛО 600 ПАТРОНОВ." },
+            { s: 18, log: "11 мая, 08:00: Поджог селитры. Выход из дома.", title: "НАЧАЛО", med: "ПЕРЕД ВЫХОДОМ ПОПЫТАЛСЯ СЖЕЧЬ СВОЮ КВАРТИРУ, ЧТОБЫ СКРЫТЬ УЛИКИ." },
+            { s: 20, log: "09:20: Движение с ружьем в руках по улице", title: "ПУТЬ", med: "ПРОШЕЛ МИМО НЕСКОЛЬКИХ ПРОХОЖИХ. НИКТО НЕ ВЫЗВАЛ ПОЛИЦИЮ СВОЕВРЕМЕННО." },
+            
+            { s: 23, log: "09:24: Вход в школу. Взрыв СВУ.", title: "БОГ", phase: 'ATTACK', med: "ПЕРВЫМ ПОСТРАДАЛ ВАХТЕР, УСПЕВШИЙ НАЖАТЬ ТРЕВОЖНУЮ КНОПКУ." }
+        ];
+
+        const memorialList = [
+            { name: "ЭЛЬВИРА ИГНАТЬЕВА", age: "26 ЛЕТ", job: "УЧИТЕЛЬ АНГЛИЙСКОГО ЯЗЫКА" },
+            { name: "ВЕНЕРА АЙЗАТОВА", age: "55 ЛЕТ", job: "УЧИТЕЛЬ НАЧАЛЬНЫХ КЛАССОВ" },
+            { name: "АМИР ШАЙХУТДИНОВ", age: "14 ЛЕТ", job: "УЧЕНИК" },
+            { name: "АЛИСА ГАРИФУЛЛИНА", age: "15 ЛЕТ", job: "УЧЕНИЦА" },
+            { name: "ДАМИР ГАЙНУТДИНОВ", age: "14 ЛЕТ", job: "УЧЕНИК" },
+            { name: "АМИР ВОЛКОВ", age: "15 ЛЕТ", job: "УЧЕНИК" },
+            { name: "ЗУЛЬФИЯ ГАЛИМЗЯНОВА", age: "15 ЛЕТ", job: "УЧЕНИЦА" },
+            { name: "АМИР ЗАРИПОВ", age: "14 ЛЕТ", job: "УЧЕНИК" },
+            { name: "ИЛЬЗИЯ НАГИМУЛЛИНА", age: "14 ЛЕТ", job: "УЧЕНИЦА" }
+        ];
+
+        let audioCtx;
+        
+        function initAudio() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+
+        function playSound(freq, duration, type = 'sine', vol = 0.1) {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        function typeLog(text) {
+            const line = document.createElement('div');
+            line.style.marginBottom = "8px";
+            line.style.borderLeft = "2px solid rgba(255,255,255,0.1)";
+            line.style.paddingLeft = "10px";
+            line.innerHTML = `<span style="opacity: 0.2">LOG_</span> `;
+            logContent.appendChild(line);
+            
+            let i = 0;
+            function type() {
+                if (i < text.length) {
+                    line.innerHTML += text.charAt(i);
+                    i++;
+                    setTimeout(type, 10);
+                }
+            }
+            type();
+
+            if (logContent.childNodes.length > 5) {
+                logContent.removeChild(logContent.firstChild);
+            }
+        }
+
+        function updateMedical(text) {
+            medical.style.opacity = '0';
+            medical.style.transform = 'translateY(10px)';
+            setTimeout(() => {
+                medicalText.innerText = text;
+                medical.style.opacity = '0.5';
+                medical.style.transform = 'translateY(0)';
+            }, 600);
+        }
+
+        function startExperience() {
+            initAudio();
+            experienceStarted = true;
+            document.getElementById('init-screen').style.opacity = '0';
+            playSound(60, 2, 'sine', 0.2);
+            setTimeout(() => {
+                document.getElementById('init-screen').style.display = 'none';
+                title.style.display = 'block';
+                statsBox.style.opacity = '1';
+                medical.style.opacity = '0.5';
+                document.body.style.backgroundColor = "#ececec";
+                document.body.style.color = "#111";
+                fog.style.opacity = '0.1';
+            }, 1000);
+        }
+
+        window.onclick = () => {
+            if (isFinal || !experienceStarted) return;
+            
+            steps++;
+
+            const event = timeline.find(e => e.s === steps);
+            if (event) {
+                typeLog(event.log);
+                title.innerText = event.title;
+                if (event.phase) phase = event.phase;
+                if (event.med) updateMedical(event.med);
+                
+                if (event.title === "БОГ") {
+                    title.classList.add('god-glow');
+                }
+            }
+
+            if (phase === 'LIFE') {
+                playSound(100 + (steps * 20), 0.15, 'sine', 0.05);
+                title.style.letterSpacing = (steps * 5) + "px";
+            } 
+          else if (phase === 'ATTACK') {
+                statusDisp.innerText = "SYSTEM_FAILURE";
+                document.body.style.backgroundColor = "#050000";
+                document.body.style.color = "#fff";
+                
+                document.getElementById('kill-stat').style.display = 'block';
+                fog.style.opacity = '0.7';
+                fog.style.filter = "brightness(0.3) contrast(3) hue-rotate(300deg)";
+                
+                flash.style.opacity = '0.9';
+                setTimeout(() => flash.style.opacity = '0', 40);
+                playSound(30, 1.5, 'sawtooth', 0.2);
+                vignette.style.opacity = Math.min((steps - 22) / 10, 1);
+
+                // ЛОГИКА ТЕХНИЧЕСКОГО УВЕЛИЧЕНИЯ ОБЪЕКТА
+                title.innerText = "БОГ"; 
+                title.classList.add('god-glow');
+                
+                // Умеренное увеличение слова "БОГ" при каждой жертве, с лимитом, и возврат к норме
+                const MAX_SCALE = 1.6;
+                const INCREMENT = 0.08;
+                titleScale = Math.min(titleScale + INCREMENT, MAX_SCALE);
+                title.style.transform = `scale(${titleScale})`;
+                setTimeout(() => { titleScale = 1; title.style.transform = `scale(1)`; }, 900);
+
+                if (kills < 9) {
+                    kills++;
+                    killDisp.innerText = kills;
+                    
+                    if(kills === 5) updateMedical("ИЗ ПОКАЗАНИЙ: 'Я СТРЕЛЯЛ В ТЕХ, КТО ПОПАДАЛСЯ В КОРИДОРЕ И КЛАССАХ'.");
+                    if(kills === 9) updateMedical("09:33: ПОСЛЕ РАССТРЕЛА ВЫШЕЛ НА КРЫЛЬЦО С ПОДНЯТЫМИ РУКАМИ.");
+                }
+            }       
+                    
+
+            if (phase !== 'LIFE') {
+                const intensity = phase === 'ATTACK' ? 12 : 4;
+                document.body.style.transform = `translate(${(Math.random() - 0.5) * intensity}px, ${(Math.random() - 0.5) * intensity}px)`;
+                setTimeout(() => { document.body.style.transform = 'translate(0,0)'; }, 30);
+            }
+
+            if (steps >= 45) triggerFinal();
+        };
+
+        function triggerFinal() {
+            isFinal = true;
+            fog.style.opacity = '0';
+            document.body.style.backgroundColor = "black";
+            document.body.style.color = "white";
+            
+            title.classList.remove('god-glow');
+            title.style.transform = "scale(0.7)";
+            title.style.opacity = "0.5";
+            title.style.fontSize = "6vw"; // Уменьшаем шрифт, чтобы фраза влезла
+            title.innerText = "ЗАДЕРЖАН С ПОДНЯТЫМИ РУКАМИ В 9:33";
+            statusDisp.innerText = "OFFLINE";
+            statusDisp.style.color = "white";
+            updateMedical("ПРИЗНАН ВМЕНЯЕМЫМ. ПРИГОВОРЕН К ПОЖИЗНЕННОМУ ЗАКЛЮЧЕНИЮ В КОЛОНИИ 'ЧЕРНЫЙ ДЕЛЬФИН'.");
+            
+            const finalLines = [
+                "ТЫ ВЕРИЛ, ЧТО ТЫ БОГ.",
+                "НО БОГИ НЕ СТРЕЛЯЮТ В ДЕТЕЙ.",
+                "ТЫ ПРОСТО ТЕНЬ В ПУСТОТЕ.",
+                "А ИХ ИМЕНА БУДУТ ЖИТЬ ВЕЧНО."
+            ];
+
+            const container = document.createElement('div');
+            container.style.position = 'fixed';
+            container.style.top = '75%';
+            container.style.color = 'white';
+            container.style.textAlign = 'center';
+            container.style.width = '100%';
+            container.style.padding = '0 20px';
+            container.style.fontSize = '12px';
+            container.style.letterSpacing = '8px';
+            container.style.fontFamily = 'Space Mono, monospace';
+            container.style.fontWeight = '200';
+            container.style.opacity = '0.4';
+            document.body.appendChild(container);
+
+            let lineIdx = 0;
+            const interval = setInterval(() => {
+                if (lineIdx < finalLines.length) {
+                    container.innerText = finalLines[lineIdx];
+                    lineIdx++;
+                    playSound(40, 3, 'sine', 0.1);
+                } else {
+                    clearInterval(interval);
+                    setTimeout(startMemorial, 4000);
+                }
+            }, 3500);
+        }
+
+        async function startMemorial() {
+            document.querySelectorAll('.stats-overlay, .medical-report, h1, .log-box, #phase-hint, .scanlines, .corner, .crt-line').forEach(el => {
+                el.style.opacity = '0';
+                setTimeout(() => el.style.display = 'none', 2000);
+            });
+
+            memorialLayer.style.display = 'flex';
+            setTimeout(() => memorialLayer.style.opacity = '1', 100);
+
+            for (const person of memorialList) {
+                let jobInfo = person.job;
+                if (person.name === "ВЕНЕРА АЙЗАТОВА") jobInfo += " (СКОНЧАЛАСЬ В БОЛЬНИЦЕ)";
+
+                memorialContent.innerHTML = `
+                    <div class="memorial-name" id="m-name">${person.name}</div>
+                    <div class="text-lg font-light opacity-0 tracking-[0.4em] transition-all duration-1000 font-mono italic" id="m-desc">${person.age} — ${jobInfo}</div>
+                `;
+                
+                const n = document.getElementById('m-name');
+                const d = document.getElementById('m-desc');
+                
+                setTimeout(() => {
+                    n.style.opacity = '1';
+                    n.style.transform = 'translateY(0)';
+                }, 800);
+                setTimeout(() => d.style.opacity = '0.4', 2000);
+                
+                playSound(220, 6, 'sine', 0.01); 
+                await new Promise(r => setTimeout(r, 6000));
+                
+                n.style.opacity = '0';
+                d.style.opacity = '0';
+                n.style.transform = 'translateY(-10px)';
+                await new Promise(r => setTimeout(r, 1500));
+            }
+
+            memorialContent.innerHTML = "<div class='text-2xl font-light tracking-[1.2em] opacity-40 animate-pulse'>ВЕЧНАЯ ПАМЯТЬ.</div>";
+        }
+    </script>
+</body>
+</html>
+
