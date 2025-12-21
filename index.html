@@ -318,7 +318,7 @@
         <div class="opacity-30 mb-1">DATA_REF: 11.05.2021</div>
         <div>СОСТОЯНИЕ: <span id="status" class="font-bold">СТАБИЛЬНО</span></div>
         <div id="weapon-stat" style="display:none" class="mt-4 text-red-600 font-bold">ЦЕЛЬ: ГИМНАЗИЯ №175</div>
-        <div id="kill-stat" style="display:none" class="mt-1 opacity-80">ПОДТВЕРЖДЕНО: <span id="kill-count" class="text-lg">0</span> / 9</div>
+        <div id="kill-stat" style="display:none" class="mt-1 opacity-80">УБИИСТВ: <span id="kill-count" class="text-lg">0</span> / 9</div>
     </div>
 
     <div class="log-box" id="log-content"></div>
@@ -515,7 +515,7 @@
                 setTimeout(() => { document.body.style.transform = 'translate(0,0)'; }, 30);
             }
 
-            if (steps >= 45) triggerFinal();
+            if (steps >= 35) triggerFinal();
         };
 
         function triggerFinal() {
@@ -608,4 +608,3 @@
     </script>
 </body>
 </html>
-
